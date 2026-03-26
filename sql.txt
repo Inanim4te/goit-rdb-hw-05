@@ -1,0 +1,84 @@
+
+USE hw_03;
+
+
+-- TASK 01
+
+SELECT
+    od.*,
+    (SELECT
+            o.customer_id
+        FROM
+            orders o
+        WHERE
+            o.id = od.order_id) AS customer_id
+FROM
+    order_details od;
+
+
+-- TASK 02
+
+SELECT
+    *
+FROM
+    order_details od
+WHERE
+    od.order_id IN (SELECT
+            o.id
+        FROM
+            orders o
+        WHERE
+            shipper_id = 3);
+
+
+-- TASK 03
+
+SELECT
+    tmp.order_id, ROUND(AVG(tmp.quantity)) AS avg_quantity
+FROM
+    (SELECT
+        *
+    FROM
+        order_details
+    WHERE
+        quantity > 10) AS tmp
+GROUP BY tmp.order_id;
+
+
+-- TASK 04
+
+WITH
+    tmp AS (
+    SELECT
+        *
+    FROM
+        order_details
+    WHERE
+        quantity > 10
+    )
+SELECT
+    order_id, ROUND(AVG(quantity)) AS avg_quantity
+FROM
+    tmp
+GROUP BY order_id;
+
+
+-- TASK 05
+
+DROP FUNCTION IF EXISTS divide_values;
+
+DELIMITER //
+
+CREATE FUNCTION divide_values(a FLOAT, b FLOAT)
+RETURNS FLOAT
+DETERMINISTIC
+BEGIN
+    RETURN IF(b = 0, NULL, a / b);
+END //
+
+DELIMITER ;
+
+SELECT
+    quantity, divide_values(quantity, 2) AS division_result
+FROM
+    order_details;
